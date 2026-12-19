@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margot, ouvre ton cadeau</title>
+<meta name="claude:search" content="Un cadeau de Noël interactif : une boîte en 3D avec un prénom écrit au feutre, que l'on fait tourner, secoue et ouvre. Une machine à sous aligne trois 7, le montant de 77,70 euros s'affiche puis des billets et des pièces dessinés tombent sur la table, avec une petite carte qui explique pourquoi le 7 porte chance. Nuit vert sapin, neige, or et rouge casino.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Montserrat:wght@400;500;600;700&family=Caveat:wght@700&family=Permanent+Marker&family=Bungee&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:dark;--bg:#123a31;--bg2:#08201b;--gold:#e2b25a;--cream:#f6e6cc;--ink:#fbf3e4;--mute:#c9d6cf}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg2);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow:hidden}
+.app{position:relative;height:100dvh;overflow:hidden;background:radial-gradient(ellipse 90% 70% at 50% 30%,#1d5244 0%,var(--bg) 45%,var(--bg2) 100%)}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:6}
+h1{margin:0;font:600 clamp(32px,5vw,58px)/1.05 "Playfair Display",Georgia,serif;text-shadow:0 4px 18px #0006}
+h1 em{font-style:italic;font-weight:500;color:var(--gold)}
+.lead{margin:0;color:var(--mute);font-size:clamp(14px,1.6vw,17px);max-width:48ch;text-wrap:balance}
+
+/* ---------- stage 1: the present ---------- */
+@property --r{syntax:'<color>';inherits:true;initial-value:#f6e6cc}
+.pick{position:absolute;inset:0;z-index:3;display:grid;place-items:center;text-align:center;padding:clamp(22px,5vh,56px) 16px;transition:opacity .8s,transform .8s}
+.won .pick{opacity:0;transform:scale(1.15);pointer-events:none}
+.hint{position:absolute;left:0;right:0;bottom:clamp(22px,6vh,56px);margin:0;font:700 clamp(22px,3vw,30px)/1.1 Caveat,cursive;color:var(--cream);opacity:.9;transition:opacity .4s}
+.big{--s:min(56vw,380px,44vh);--c1:#2f6c58;--c2:#143a30;--l1:#3c7e68;--r:#f6e6cc;transition:--r .9s;position:relative;margin-top:calc(var(--s)*.3);background:none;border:0;padding:0;color:inherit;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.big:active{cursor:grabbing}
+.big:focus-visible{outline:3px solid var(--gold);outline-offset:20px;border-radius:20px}
+.big.untied{--r:#0000}
+.big .shadow{position:absolute;left:50%;top:calc(var(--s)*1.02);width:calc(var(--s)*1.6);height:calc(var(--s)*.26);translate:-50% 0;border-radius:50%;background:radial-gradient(#000a,transparent 70%);pointer-events:none}
+.scene{display:block;position:relative;width:var(--s);height:var(--s);perspective:calc(var(--s)*6)}
+.big.shake .scene{animation:jig .9s ease-in-out}
+.big.nudge .scene{animation:nud .35s ease-out}
+@keyframes jig{0%,100%{transform:none}10%{transform:rotate(-9deg) translateY(-6%)}22%{transform:rotate(8deg)}34%{transform:rotate(-8deg) translateY(-4%)}46%{transform:rotate(7deg)}58%{transform:rotate(-5deg)}72%{transform:rotate(3deg) scale(1.04,.94)}86%{transform:scale(.97,1.03)}}
+@keyframes nud{40%{transform:scale(1.05,.95)}}
+.gb{position:absolute;inset:0;transform-style:preserve-3d}
+.f{position:absolute;inset:0;background:linear-gradient(90deg,transparent 43%,var(--r) 43% 57%,transparent 57%),linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 0 calc(var(--s)*.12) #0004}
+.fr{transform:translateZ(calc(var(--s)/2))}
+.bk{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.rt{transform:rotateY(90deg) translateZ(calc(var(--s)/2));filter:brightness(.78)}
+.lt{transform:rotateY(-90deg) translateZ(calc(var(--s)/2));filter:brightness(.78)}
+.bt{transform:rotateX(-90deg) translateZ(calc(var(--s)/2));background:var(--c2);filter:brightness(.5)}
+.in{transform:rotateX(-90deg) translateZ(calc(var(--s)/2 - 2px));background:radial-gradient(circle,#fff6d6,#f2c14e 45%,#7a5418 100%);opacity:0;transition:opacity .4s}
+.open .in{opacity:1}
+.lid{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.3,.7,.3,1),opacity 1.1s}
+.lid .tp,.lid .sk{position:absolute;left:calc(var(--s)*-.05);width:calc(var(--s)*1.1);background:linear-gradient(90deg,transparent 43%,var(--r) 43% 57%,transparent 57%),linear-gradient(160deg,var(--l1),var(--c1))}
+.lid .tp{top:calc(var(--s)*-.05);height:calc(var(--s)*1.1);transform:translateY(calc(var(--s)*-.56)) rotateX(90deg);background:linear-gradient(90deg,transparent 43%,var(--r) 43% 57%,transparent 57%),linear-gradient(0deg,transparent 43%,var(--r) 43% 57%,transparent 57%),linear-gradient(160deg,var(--l1),var(--c1))}
+.lid .sk{top:calc(var(--s)*-.06);height:calc(var(--s)*.22);box-shadow:0 4px 8px #0004}
+.lid .s1{transform:translateZ(calc(var(--s)*.55))}
+.lid .s2{transform:rotateY(180deg) translateZ(calc(var(--s)*.55))}
+.lid .s3{transform:rotateY(90deg) translateZ(calc(var(--s)*.55));filter:brightness(.8)}
+.lid .s4{transform:rotateY(-90deg) translateZ(calc(var(--s)*.55));filter:brightness(.8)}
+.lid .bow{position:absolute;left:calc(var(--s)*.12);width:calc(var(--s)*.76);top:calc(var(--s)*-.48);height:calc(var(--s)*.44);transform:translateY(calc(var(--s)*-.06));transition:transform 1s cubic-bezier(.3,.7,.3,1),opacity .9s}
+.lid .bow.b2{transform:translateY(calc(var(--s)*-.06)) rotateY(90deg)}
+.lid .bow svg{width:100%;height:100%;display:block;overflow:visible}
+.untied .lid .bow{transform:translate3d(calc(var(--s)*-.8),calc(var(--s)*-1.8),0) rotateZ(-50deg) scale(.5);opacity:0}
+.untied .lid .bow.b2{transform:translate3d(calc(var(--s)*.8),calc(var(--s)*-1.7),0) rotateY(90deg) rotateZ(50deg) scale(.5)}
+.open .lid{transform:translate3d(calc(var(--s)*1.1),calc(var(--s)*-2.6),0) rotateZ(38deg) rotateX(40deg);opacity:0}
+.rays{position:absolute;left:50%;top:10%;width:calc(var(--s)*3.4);aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;opacity:0;transform:scale(.2);background:repeating-conic-gradient(#ffe39a55 0 7deg,transparent 7deg 22deg);mask:radial-gradient(circle,#000 16%,#0000 64%);transition:opacity .5s,transform .8s}
+.rays::after{content:"";position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle,#fff8dc,#ffd76a99 40%,transparent 70%)}
+.open .rays{opacity:1;transform:scale(1);animation:spin 10s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.pop{position:absolute;z-index:3;pointer-events:none;font:700 clamp(20px,2.6vw,28px)/1 Caveat,cursive;color:var(--gold);white-space:nowrap;animation:popup 1.3s ease-out forwards}
+@keyframes popup{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-50px) scale(1)}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.nm2{position:absolute;left:0;right:0;top:34%;text-align:center;font:400 calc(var(--s)*.17)/1.05 "Permanent Marker",Caveat,cursive;color:#fbf3e4;transform:rotate(-8deg);-webkit-text-stroke:calc(var(--s)*.014) #0c2a22;paint-order:stroke fill;text-shadow:0 calc(var(--s)*.012) calc(var(--s)*.02) #0006}
+.nm2 i{font-style:normal;color:var(--gold)}.nm2 small{display:block;font-size:.5em;margin-bottom:.15em;color:var(--cream)}
+
+
+/* ---------- stage 2: jackpot ---------- */
+.rv{position:absolute;inset:0;z-index:4;display:grid;grid-auto-rows:max-content;justify-items:center;align-content:safe center;gap:clamp(16px,2.6vh,26px);padding:clamp(24px,5vh,52px) 16px 48px;text-align:center;overflow-y:auto;visibility:hidden;scrollbar-width:none}
+.rv::-webkit-scrollbar{display:none}
+.won .rv{visibility:visible}
+.rv .head{display:grid;gap:10px;justify-items:center;opacity:0;transform:translateY(-16px);transition:.8s .3s}
+.won .rv .head{opacity:1;transform:none}
+.slot{position:relative;padding:18px 20px 16px;border-radius:22px;background:linear-gradient(180deg,#b8333a,#7a1a20);box-shadow:inset 0 0 0 4px #e2b25a,inset 0 0 0 7px #7a1a20,0 24px 50px #0009;opacity:0;transform:scale(.7);transition:.6s cubic-bezier(.3,1.4,.5,1) .5s}
+.won .slot{opacity:1;transform:none}
+.bulbs{position:absolute;inset:6px;border-radius:18px;pointer-events:none;background:radial-gradient(circle,#fff6c9 0 3px,#0000 4px) 0 0/22px 22px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:6px;animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{filter:brightness(.45)}}
+.win{display:flex;gap:10px;padding:10px;border-radius:12px;background:#1b0b0d;box-shadow:inset 0 6px 14px #000c}
+.reel{width:clamp(66px,17vw,96px);height:clamp(86px,22vw,120px);border-radius:8px;overflow:hidden;background:linear-gradient(180deg,#d9d0bf,#fffaf0 30%,#fffaf0 70%,#d9d0bf)}
+.strip{display:grid}
+.strip span{height:clamp(86px,22vw,120px);display:grid;place-items:center;font:400 clamp(52px,13vw,76px)/1 "Bungee",Oswald,sans-serif;color:#b8333a}
+.strip span.s{color:#1f5a45}.strip span.g{color:#c9962a}
+.jp{position:absolute;left:50%;top:-18px;translate:-50% 0;padding:6px 16px;border-radius:99px;background:#e2b25a;color:#5a0f16;font:400 clamp(16px,3vw,22px)/1 Bungee,Oswald,sans-serif;letter-spacing:.08em;opacity:0;scale:.4;transition:.4s cubic-bezier(.3,1.6,.5,1);box-shadow:0 6px 18px #0007}
+.jp.on{opacity:1;scale:1;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{scale:1.08}}
+.amt{display:flex;align-items:baseline;gap:8px;opacity:0;transition:.6s}
+.amt.on{opacity:1}
+.amt b{font:400 clamp(58px,12vw,104px)/1 Bungee,Oswald,sans-serif;color:var(--gold);text-shadow:0 4px 0 #7a5418,0 10px 30px #0008;font-variant-numeric:tabular-nums}
+.amt span{font:400 clamp(30px,6vw,52px)/1 Bungee,Oswald,sans-serif;color:var(--cream)}
+.table{position:relative;width:min(100%,720px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:10px}
+.bills{position:relative;height:clamp(220px,40vw,290px)}
+@media(max-width:600px){.bills .bill{width:62%}.coins{width:80%;justify-self:center}}
+.bill{position:absolute;left:50%;top:50%;width:min(86%,300px);aspect-ratio:2;border-radius:8px;overflow:hidden;box-shadow:0 10px 24px #0008;opacity:0;transform:translate(-50%,-160%) rotate(-30deg) scale(.6);transition:transform 1s cubic-bezier(.25,1.2,.4,1),opacity .4s}
+.bill.on{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--rot))}
+.bill .bg{position:absolute;inset:0;background:linear-gradient(115deg,var(--l) 0 38%,var(--m) 38% 39%,var(--l) 39% 100%)}
+.bill .pat{position:absolute;inset:0;background:repeating-linear-gradient(35deg,#ffffff1f 0 2px,#0000 2px 9px),radial-gradient(circle at 80% 40%,#ffffff55,#0000 45%)}
+.bill .arch{position:absolute;right:9%;top:16%;width:30%;height:68%;border-radius:999px 999px 6px 6px;border:3px solid var(--d);box-shadow:inset 0 0 0 6px #ffffff40,inset 0 0 0 9px var(--d)}
+.bill .arch::after{content:"";position:absolute;left:12%;right:12%;bottom:0;top:36%;background:repeating-linear-gradient(90deg,var(--d) 0 3px,#0000 3px 12px);opacity:.6}
+.bill .stars{position:absolute;left:6%;top:12%;width:16%;aspect-ratio:1.4;border-radius:3px;background:#24409a;display:grid;place-items:center}
+.bill .stars::after{content:"";width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0000 52%,#ffd64a 54% 64%,#0000 66%)}
+.bill .v1{position:absolute;left:6%;bottom:8%;font:400 clamp(30px,7vw,46px)/1 Bungee,Oswald,sans-serif;color:var(--d)}
+.bill .v2{position:absolute;left:30%;top:16%;font:400 clamp(22px,5vw,32px)/1 Bungee,Oswald,sans-serif;color:#ffffffcc;text-shadow:0 1px 0 var(--d)}
+.bill .eu{position:absolute;left:30%;bottom:10%;font:700 clamp(9px,1.8vw,12px)/1 Montserrat;letter-spacing:.3em;color:var(--d)}
+.coins{position:relative;height:clamp(150px,30vw,220px)}
+.coin{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:400 var(--fs)/1 Bungee,Oswald,sans-serif;box-shadow:0 8px 14px #0008,inset 0 -3px 6px #0005,inset 0 3px 5px #fff8;opacity:0;transform:translateY(-260px) rotateY(0)}
+.coin.on{animation:drop 1.1s cubic-bezier(.3,1.3,.5,1) forwards}
+@keyframes drop{0%{opacity:1;transform:translateY(-260px) rotateY(0)}70%{transform:translateY(0) rotateY(900deg)}85%{transform:translateY(-14px) rotateY(1000deg)}100%{opacity:1;transform:translateY(0) rotateY(1080deg)}}
+.coin.bi{background:radial-gradient(circle,#e8c25c 0 52%,#8d8d88 53% 55%,#e4e4df 56% 100%);color:#5a4210}
+.coin.gd{background:radial-gradient(circle at 35% 30%,#fbe6a2,#d9a83a 55%,#9a6d17);color:#6a4612}
+.coin small{font-size:.5em}
+.eq{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:640px}
+.eq b{font:600 14px/1 Montserrat;padding:9px 13px;border-radius:99px;background:#ffffff14;border:1px solid #e2b25a66;color:var(--cream);opacity:0;transform:translateY(8px);transition:.4s}
+.eq b.on{opacity:1;transform:none}
+.eq b.t{background:var(--gold);color:#3a2408;border-color:var(--gold)}
+.why{max-width:560px;text-align:left;background:#fbf3e4;color:#2b2420;border-radius:16px;padding:22px 24px;box-shadow:0 20px 40px #0008;opacity:0;transform:translateY(20px);transition:.8s}
+.why.on{opacity:1;transform:none}
+.why h2{margin:0 0 10px;font:600 26px/1.1 "Playfair Display",Georgia,serif;color:#7a1a20}
+.why p{margin:0 0 10px;font-size:15.5px;line-height:1.6}.why p:last-child{margin:0}
+.why b{color:#b8333a}
+.sign{margin:0;font:700 clamp(24px,3vw,32px)/1 Caveat,cursive;color:var(--gold);opacity:0;transition:.8s}
+.sign.on{opacity:1}
+@media(max-width:600px){.table{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}.coin{opacity:1;transform:none}}
+
+.nm2{top:40%;font-size:calc(var(--s)*.23)}
+
+.bill{border-radius:6px;box-shadow:0 12px 26px #000a}.bill img{display:block;width:100%;height:100%;object-fit:cover}
+.coin{background:none!important;box-shadow:none!important;filter:drop-shadow(0 8px 10px #000a)}.coin img{display:block;width:100%;height:100%}
+.why{position:relative;max-width:520px;text-align:center;background:linear-gradient(180deg,#b8333a,#7a1a20);color:#fbeedd;border-radius:22px;padding:30px 28px 26px;box-shadow:inset 0 0 0 4px #e2b25a,inset 0 0 0 7px #7a1a20,0 24px 50px #0009}
+.why::before{content:"";position:absolute;inset:6px;border-radius:18px;pointer-events:none;background:radial-gradient(circle,#fff6c9 0 3px,#0000 4px) 0 0/22px 22px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:6px;animation:blink .5s steps(2) infinite}
+.why h2{margin:0 0 12px;font:400 clamp(20px,3.4vw,26px)/1.1 Bungee,Oswald,sans-serif;letter-spacing:.04em;color:#ffd77a;text-shadow:0 2px 0 #5a0f16,0 0 18px #ffcf6a66}
+.why p{margin:0;font-size:15.5px;line-height:1.6;color:#fbeedd}
+.why b{color:#ffd77a;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <canvas id="fx"></canvas>
+  <section class="pick">
+    <button class="big" id="big" style="--c1:#3f5cc0;--c2:#1c2a6e;--l1:#5072d6" aria-label="Un cadeau pour Margot. Touche pour l'ouvrir, fais glisser pour le tourner.">
+      <span class="shadow"></span>
+      <span class="scene">
+        <span class="rays"></span>
+        <span class="gb" id="gb">
+          <span class="f bt"></span><span class="f in"></span>
+          <span class="f bk"><span class="nm2"><small>pour</small>Margot</span></span><span class="f lt"></span><span class="f rt"></span><span class="f fr"><span class="nm2"><small>pour</small>Margot</span></span>
+          <span class="lid"><span class="tp"></span><span class="sk s2"></span><span class="sk s3"></span><span class="sk s4"></span><span class="sk s1"></span>
+            <span class="bow" id="bowA"></span><span class="bow b2" id="bowB"></span></span>
+        </span>
+      </span>
+    </button>
+    <p class="vh" id="status" aria-live="polite"></p>
+  </section>
+  <section class="rv" aria-live="polite">
+    <div class="head">
+      <h1>Joyeux Noël, <em>Margot</em></h1>
+      <p class="lead">Un peu de chance à glisser dans ta poche pour 2027.</p>
+    </div>
+
+    <div class="slot" id="slot" aria-label="Machine à sous : 7, 7, 7">
+      <div class="bulbs" aria-hidden="true"></div>
+      <div class="win">
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+      </div>
+      <div class="jp" id="jp">JACKPOT</div>
+    </div>
+
+    <div class="amt"><b id="amt">0,00</b><span>€</span></div>
+
+    <div class="table" id="table" aria-label="50 € + 20 € + 5 € + 2 € + 0,50 € + 0,20 €">
+      <div class="bills" id="bills"></div>
+      <div class="coins" id="coins"></div>
+    </div>
+
+    <article class="why">
+      <h2>Pourquoi 77,70 € ?</h2>
+      <p>Parce que le <b>7</b> porte chance, et que trois 7 alignés, c'est le <b>jackpot</b>. Que 2027 te porte bonheur&nbsp;!</p>
+    </article>
+    <p class="sign">Joyeux Noël, Elliot</p>
+  </section>
+
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const app=$('#app');
+// ---------- the present ----------
+const bowSvg=`<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M60 62 C30 6 0 22 10 48 C18 66 45 62 60 62Z M60 62 C90 6 120 22 110 48 C102 66 75 62 60 62Z" fill="#e2b25a" stroke="#a87a2c" stroke-width="3"/><circle cx="60" cy="62" r="9" fill="#a87a2c"/></svg>`;
+$('#bowA').innerHTML=bowSvg;$('#bowB').innerHTML=bowSvg;
+const big=$('#big'),gb=$('#gb'),st=$('#status');
+let step=0,busy=false,won=false;
+let rx=-22,ry=-30,vel=0,drag=null,moved=0,t0=performance.now();
+function spinLoop(t){
+  const k=(t-t0)/1000;
+  if(!drag){ry+=vel;vel*=.94;if(Math.abs(vel)<.08){const base=Math.round((ry+30)/360)*360,idle=base-30+28*Math.sin(k*.7);ry+=(idle-ry)*.02}rx+=(-22-rx)*.05}
+  const bob=reduce?0:Math.sin(k*1.8)*-6;
+  gb.style.transform=`translateY(${bob}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  requestAnimationFrame(spinLoop);
+}
+requestAnimationFrame(spinLoop);
+big.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,lx:e.clientX};moved=0;vel=0;big.setPointerCapture(e.pointerId)});
+big.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.lx;drag.lx=e.clientX;moved+=Math.abs(dx)+Math.abs(e.movementY||0);ry+=dx*.6;vel=dx*.6;rx=Math.max(-50,Math.min(10,-22-(e.clientY-drag.y)*.25))});
+big.addEventListener('pointerup',()=>{if(!drag)return;const tap=moved<8;drag=null;if(tap)act()});
+big.addEventListener('pointercancel',()=>{drag=null});
+big.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}});
+const words=['ça tinte…','des pièces ?','du papier ?','chut','ça sent la chance'];
+function popWord(w,dx,dy){const r=big.querySelector('.scene').getBoundingClientRect(),a=app.getBoundingClientRect();const p=document.createElement('span');p.className='pop';p.textContent=w;p.style.left=(r.left-a.left+r.width*dx)+'px';p.style.top=(r.top-a.top+r.height*dy)+'px';app.appendChild(p);setTimeout(()=>p.remove(),1400)}
+function center(){const r=big.querySelector('.scene').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.15]}
+function say(t){st.textContent=t}
+function act(){
+  if(busy||won)return;
+  if(step===0){
+    step=1;big.classList.add('untied');vel=14;
+    const [cx,cy]=center();burst(cx,cy-40,40,false,['#e2b25a','#f6e6cc']);
+    say('Le ruban est défait. Secouez-le !');
+  }else if(step===1){
+    step=2;busy=true;big.classList.add('shake');
+    [[-.1,.1],[.9,.0],[.05,.75],[.85,.7]].forEach(([x,y],i)=>setTimeout(()=>popWord(words[i],x,y),i*200));
+    setTimeout(()=>{big.classList.remove('shake');busy=false;say('On dirait du papier… Ouvrez-le !')},950);
+  }else{
+    step=3;busy=true;won=true;big.classList.add('nudge');
+    setTimeout(()=>{big.classList.add('open');const [cx,cy]=center();burst(cx,cy,200);rain(2400);st.textContent='Oh.'},reduce?0:300);
+    setTimeout(()=>{app.classList.add('won');rain(3500);jackpot()},reduce?300:1700);
+  }
+}
+
+
+// ---------- jackpot ----------
+const syms=[['7',''],['★','g'],['€','s'],['♣','s'],['7',''],['♦','g'],['★','g'],['€','s']];
+const strips=[...document.querySelectorAll('.strip')];
+strips.forEach((s,k)=>{let h='';for(let n=0;n<4;n++)syms.forEach(([t,c])=>h+=`<span class="${c}">${t}</span>`);h+='<span>7</span>';s.innerHTML=h});
+const money={bills:[[50,'#f4b26b','#e08a3c','#8a3f0e','-78%','-74%','-8deg'],[20,'#9cc2ec','#5e93d1','#1d4a87','-50%','-46%','4deg'],[5,'#c9d1c4','#97a690','#3f5145','-24%','-22%','-3deg']],
+ coins:[['2','€','bi','8%','14%','34%','30px'],['50','c','gd','46%','4%','30%','26px'],['20','c','gd','34%','52%','26%','22px']]};
+$('#bills').innerHTML=money.bills.map(([v,l,m,d,x,y,r])=>`<div class="bill" style="--x:${x};--y:${y};--rot:${r}"><img src="img/${v}.jpg" alt="Billet de ${v} €"></div>`).join('');
+$('#coins').innerHTML=money.coins.map(([v,u,c,x,y,w,fs])=>`<div class="coin" style="--x:${x};--y:${y};--w:${w}"><img src="img/${u=='€'?v:v+'c'}.webp" alt="Pièce de ${v} ${u=='€'?'€':'centimes'}"></div>`).join('');
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+async function jackpot(){
+  await wait(1100);
+  const H=strips[0].querySelector('span').offsetHeight,n=strips[0].children.length-1;
+  strips.forEach((s,k)=>{s.style.transition=`transform ${reduce?0:2.2+k*.7}s cubic-bezier(.15,.6,.25,1)`;s.style.transform=`translateY(${-n*H}px)`});
+  await wait(2200+2*700+150);
+  $('#jp').classList.add('on');const r=$('#slot').getBoundingClientRect(),a=app.getBoundingClientRect();burst(r.left-a.left+r.width/2,r.top-a.top+20,160);rain(2200);
+  await wait(500);
+  $('.amt').classList.add('on');
+  const el=$('#amt'),t0=performance.now(),D=reduce?1:1600;
+  await new Promise(res=>{const f=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=(77.7*e).toFixed(2).replace('.',',');p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+  for(const b of document.querySelectorAll('.bill')){b.classList.add('on');await wait(350)}
+  for(const c of document.querySelectorAll('.coin')){c.classList.add('on');await wait(280)}
+  await wait(500);
+  await wait(300);$('.why').classList.add('on');await wait(500);$('.sign').classList.add('on');
+}
+
+
+// ---------- snow + confetti ----------
+const c=$('#fx'),x=c.getContext('2d');let W=0,H=0,dpr=1,fl=[],rainTill=0;
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=app.clientWidth;H=app.clientHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px'}
+const ro=new ResizeObserver(size);ro.observe(app);size();
+for(let i=0;i<70;i++)fl.push({x:Math.random()*2000,y:Math.random()*1200,r:.8+Math.random()*2.2,v:.3+Math.random()*.8,c:'#fbf6ee',a:.25+Math.random()*.45,p:Math.random()*6});
+const cols=['#e2b25a','#fbf6ee','#2f7a55','#9ee6c0','#ffd76a'];
+function rain(ms){rainTill=performance.now()+ms}
+function burst(cx,cy,n,small,pal){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.3,sp=(small?2.5:4)+Math.random()*(small?4:10);fl.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:2+Math.random()*4,c:pal?pal[i%pal.length]:cols[i%5],a:1,rot:Math.random()*6,vr:(Math.random()-.5)*.4,star:i%5===0,tmp:1})}}
+function tick(t){
+  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  if(t<rainTill&&fl.length<480)for(let i=0;i<8;i++)fl.push({x:Math.random()*W,y:-8,r:2+Math.random()*3.5,v:1.8+Math.random()*2.8,c:cols[i%5],a:1,p:Math.random()*6,rot:Math.random()*6,vr:.1,tmp:1});
+  for(const f of fl){
+    if(f.vx!==undefined){f.vx*=.985;f.vy+=.22;f.x+=f.vx;f.y+=f.vy;f.rot+=f.vr}else{f.y+=f.v;f.x+=Math.sin(f.y/38+f.p)*.6;if(f.rot!==undefined)f.rot+=f.vr}
+    if(f.y>H+10){if(f.tmp)f.dead=1;else{f.y=-4;f.x=Math.random()*W}}
+    x.globalAlpha=f.a;x.fillStyle=f.c;
+    if(f.star){x.save();x.translate(f.x,f.y);x.rotate(f.rot);x.beginPath();for(let k=0;k<8;k++){const rr=k%2?f.r*.45:f.r*1.6;x.lineTo(Math.cos(k*Math.PI/4)*rr,Math.sin(k*Math.PI/4)*rr)}x.fill();x.restore()}
+    else if(f.tmp){x.save();x.translate(f.x,f.y);x.rotate(f.rot||0);x.fillRect(-f.r,-f.r/2,f.r*2,f.r);x.restore()}
+    else{x.beginPath();x.arc(f.x%W,f.y,f.r,0,6.3);x.fill()}
+  }
+  fl=fl.filter(f=>!f.dead);requestAnimationFrame(tick);
+}
+if(!reduce)requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
